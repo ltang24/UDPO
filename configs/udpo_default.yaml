@@ -1,0 +1,74 @@
+# UDPO Default Configuration
+# =========================
+
+# Debate System Settings
+debate:
+  n_agents: 5
+  n_rounds: 5
+  models:
+    - "meta-llama/Llama-4-Scout"
+    - "Qwen/Qwen-3-8B"
+    - "google/gemma-3n-E4B"
+    - "mistralai/Mixtral-8x7B-v0.1"
+    - "microsoft/phi-4"
+  temperature: 0.7
+  max_tokens: 512
+  vote_method: "majority"  # majority, weighted
+
+# Uncertainty Quantification
+uncertainty:
+  lambda_flip: 0.5  # weight for flip rate vs belief revision
+  
+# UDPO Training
+training:
+  # Optimization
+  learning_rate: 1.0e-5
+  batch_size: 32
+  epochs: 10
+  warmup_steps: 500
+  max_grad_norm: 1.0
+  
+  # PPO-style clipping
+  clip_epsilon: 0.2
+  
+  # Base reward coefficients (will be scaled per-agent)
+  alpha_base: 1.0  # intra-agent stability
+  beta_base: 1.0   # inter-agent agreement
+  gamma_base: 1.0  # system-level confidence
+  lambda_base: 1.0 # task reward
+  eta_base: 0.01   # KL anchoring
+  
+  # Asymmetric scaling factor
+  kappa: 1.5
+  
+  # Uncertainty-driven replay
+  replay:
+    enabled: true
+    buffer_size: 10000
+    prioritization_eta: 1.0
+    refresh_interval: 1  # epochs
+
+# Evaluation
+evaluation:
+  datasets:
+    - gsm8k
+    - truthfulqa
+    - commonsenseqa
+  selective_prediction:
+    coverages: [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]
+
+# Attack Settings (for robustness evaluation)
+attack:
+  method: "autotransform"
+  n_compromised: [1, 2, 3]
+  
+# Hardware
+hardware:
+  gpus: 8
+  precision: "bf16"
+  
+# Logging
+logging:
+  wandb_project: "udpo"
+  log_interval: 10
+  save_interval: 1000
